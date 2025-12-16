@@ -1,0 +1,295 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>{% block title %}V.O.I.C.E – Call Intelligence System{% endblock %}</title>
+
+  <!-- =========================
+       VENDOR CSS
+  ========================== -->
+  <link rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+
+  <link rel="stylesheet" href="{% static 'assets/vendors/feather/feather.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/mdi/css/materialdesignicons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/ti-icons/css/themify-icons.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/font-awesome/css/font-awesome.min.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/simple-line-icons/css/simple-line-icons.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/css/vendor.bundle.base.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/datatables.net-bs4/dataTables.bootstrap4.css' %}">
+
+  <!-- =========================
+       CORE STYLE
+  ========================== -->
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+  <link rel="shortcut icon" href="{% static 'assets/images/favicon.png' %}" />
+
+  <!-- =========================
+       VOICE DARK GLASS THEME
+  ========================== -->
+
+  
+  <style>
+    :root {
+      --voice-bg: #020617;
+      --voice-panel: rgba(255,255,255,0.06);
+      --voice-panel-soft: rgba(255,255,255,0.04);
+      --voice-border: rgba(255,255,255,0.08);
+      --voice-text: #e5e7eb;
+      --voice-muted: #9ca3af;
+      --voice-accent: #38bdf8;
+      --voice-accent-strong: #2563eb;
+    }
+
+    /* =========================
+       GLOBAL BACKGROUND (LOGIN MATCH)
+    ========================== */
+    body {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56,189,248,.14), transparent 42%),
+        radial-gradient(circle at 80% 80%, rgba(37,99,235,.18), transparent 48%),
+        linear-gradient(180deg, var(--voice-bg), var(--voice-bg));
+      color: var(--voice-text);
+      font-family: "Inter", system-ui, sans-serif;
+    }
+
+    /* =========================
+       NAVBAR
+    ========================== */
+    .navbar {
+      background: rgba(2,6,23,.82) !important;
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--voice-border);
+      box-shadow:
+        0 10px 40px rgba(0,0,0,.6),
+        inset 0 -1px 0 rgba(255,255,255,.04);
+    }
+
+    .navbar .nav-link,
+    .navbar-brand {
+      color: var(--voice-text) !important;
+    }
+
+    /* =========================
+       SIDEBAR
+    ========================== */
+    .sidebar {
+      background: rgba(2,6,23,.88) !important;
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--voice-border);
+    }
+
+    .sidebar .nav .nav-item .nav-link {
+      color: var(--voice-muted);
+      border-radius: 12px;
+      margin: 4px 10px;
+      transition: all .25s ease;
+    }
+
+    .sidebar .nav .nav-item.active > .nav-link,
+    .sidebar .nav .nav-item .nav-link:hover {
+      background: linear-gradient(135deg, var(--voice-accent), var(--voice-accent-strong));
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(56,189,248,.45);
+    }
+
+    /* =========================
+       CONTENT AREA
+    ========================== */
+    .content-wrapper {
+      background: transparent;
+      padding-top: 1.5rem;
+    }
+
+    /* =========================
+       GLASS CARDS (LOGIN DEPTH)
+    ========================== */
+    .card {
+      background: var(--voice-panel);
+      backdrop-filter: blur(18px);
+      border-radius: 22px;
+      border: 1px solid var(--voice-border);
+      box-shadow:
+        0 40px 120px rgba(0,0,0,.75),
+        inset 0 0 0 1px rgba(255,255,255,.04);
+    }
+
+    .card.card-rounded {
+      border-radius: 22px;
+    }
+
+    .card-title {
+      color: var(--voice-text);
+      font-weight: 600;
+    }
+
+    /* =========================
+       TABLES
+    ========================== */
+    table.dataTable {
+      color: var(--voice-text);
+    }
+
+    table.dataTable thead th {
+      background: rgba(255,255,255,.05);
+      border-bottom: 1px solid var(--voice-border);
+      color: var(--voice-muted);
+    }
+
+    table.dataTable tbody tr:hover {
+      background: rgba(56,189,248,.08);
+    }
+
+    /* =========================
+       ALERTS
+    ========================== */
+    .alert {
+      background: var(--voice-panel-soft);
+      border: 1px solid var(--voice-border);
+      border-radius: 16px;
+      color: var(--voice-text);
+      backdrop-filter: blur(12px);
+    }
+
+    /* =========================
+       BUTTONS
+    ========================== */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--voice-accent), var(--voice-accent-strong));
+      border: none;
+      border-radius: 16px;
+      font-weight: 700;
+      transition: all .3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 40px rgba(56,189,248,.45);
+    }
+
+    
+
+    /* =========================
+       FOOTER
+    ========================== */
+    footer {
+      background: transparent;
+      color: var(--voice-muted);
+      border-top: 1px solid var(--voice-border);
+    }
+
+    /* =========================================================
+   VOICE — FORCE DARK NAVBAR (ALL STATES)
+========================================================= */
+
+/* Base navbar */
+.navbar,
+.navbar.default-layout,
+.navbar.fixed-top {
+  background: rgba(2, 6, 23, 0.88) !important;
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--voice-border);
+  box-shadow:
+    0 10px 40px rgba(0,0,0,.6),
+    inset 0 -1px 0 rgba(255,255,255,.04);
+}
+
+/* CRITICAL: when welcome text is enabled (top of page) */
+.with-welcome-text .navbar {
+  background: rgba(2, 6, 23, 0.88) !important;
+}
+
+/* Prevent template JS from switching to white */
+.navbar.navbar-light,
+.navbar-light {
+  background: rgba(2, 6, 23, 0.88) !important;
+}
+
+/* Navbar text */
+.navbar *,
+.navbar .nav-link,
+.navbar-brand,
+.navbar-brand-wrapper {
+  color: var(--voice-text) !important;
+}
+
+/* Remove any white pseudo elements */
+.navbar::before,
+.navbar::after {
+  background: transparent !important;
+}
+
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body class="with-welcome-text">
+
+<div class="container-scroller">
+
+  {% include 'partials/navbar.html' %}
+
+  <div class="container-fluid page-body-wrapper">
+
+    {% include 'partials/sidebar.html' %}
+
+    <div class="main-panel">
+      <div class="content-wrapper">
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+      </div>
+
+      {% include 'partials/footer.html' %}
+    </div>
+
+  </div>
+</div>
+
+<!-- =========================
+     JS
+========================== -->
+<script src="{% static 'assets/vendors/js/vendor.bundle.base.js' %}"></script>
+<script src="{% static 'assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js' %}"></script>
+<script src="{% static 'assets/vendors/chart.js/chart.umd.js' %}"></script>
+<script src="{% static 'assets/js/off-canvas.js' %}"></script>
+<script src="{% static 'assets/js/template.js' %}"></script>
+<script src="{% static 'assets/js/settings.js' %}"></script>
+<script src="{% static 'assets/js/hoverable-collapse.js' %}"></script>
+<script src="{% static 'assets/js/todolist.js' %}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const navbar = document.querySelector(".navbar");
+
+    if (navbar) {
+      // Remove template light mode classes
+      navbar.classList.remove("navbar-light");
+      navbar.classList.add("navbar-dark");
+
+      // Force dark glass background (inline override)
+      navbar.style.background = "rgba(2, 6, 23, 0.88)";
+      navbar.style.backdropFilter = "blur(18px)";
+      navbar.style.borderBottom = "1px solid rgba(255,255,255,0.08)";
+      navbar.style.boxShadow =
+        "0 10px 40px rgba(0,0,0,.6), inset 0 -1px 0 rgba(255,255,255,.04)";
+    }
+  });
+</script>
+
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

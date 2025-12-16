@@ -1,0 +1,254 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Secure Login – V.O.I.C.E</title>
+
+  <!-- Vendor CSS -->
+  <link rel="stylesheet" href="{% static 'assets/vendors/mdi/css/materialdesignicons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/css/vendor.bundle.base.css' %}">
+
+  <!-- Core Styles -->
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+  <link rel="shortcut icon" href="{% static 'assets/images/favicon.png' %}">
+
+  <style>
+    /* =========================
+       GLOBAL BACKGROUND
+    ========================== */
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56,189,248,.15), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(37,99,235,.18), transparent 45%),
+        linear-gradient(180deg, #020617, #020617);
+      font-family: "Inter", system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    /* =========================
+       LOGIN CARD
+    ========================== */
+    .login-card {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(18px);
+      border-radius: 22px;
+      padding: 48px 42px;
+      box-shadow:
+        0 40px 120px rgba(0,0,0,.75),
+        inset 0 0 0 1px rgba(255,255,255,.08);
+      animation: floatIn .9s ease;
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(30px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* =========================
+       VOICE LOGO
+    ========================== */
+    .voice-logo {
+      width: clamp(140px, 35vw, 220px);
+      margin-bottom: 1.5rem;
+      animation: logoPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes logoPulse {
+      0%,100% {
+        filter: drop-shadow(0 0 12px rgba(56,189,248,.45));
+        transform: scale(1);
+      }
+      50% {
+        filter: drop-shadow(0 0 28px rgba(56,189,248,.85));
+        transform: scale(1.03);
+      }
+    }
+
+    /* =========================
+       HEADINGS
+    ========================== */
+    .login-title {
+      color: #e5e7eb;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    .login-subtitle {
+      color: #9ca3af;
+      font-size: .95rem;
+    }
+
+    /* =========================
+       INPUTS
+    ========================== */
+    .form-floating .form-control {
+      background: rgba(255,255,255,.06);
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      color: #fff;
+      padding-left: 16px;
+      padding-right: 42px;
+      height: 56px;
+      transition: all .25s ease;
+    }
+
+    .form-floating label {
+      color: #9ca3af;
+      padding-left: 16px;
+    }
+
+    .form-floating .form-control:focus {
+      background: rgba(255,255,255,.08);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56,189,248,.15);
+    }
+
+    /* =========================
+       PASSWORD TOGGLE
+    ========================== */
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 18px;
+      transform: translateY(-50%);
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #9ca3af;
+      transition: color .2s ease;
+    }
+
+    .toggle-password:hover {
+      color: #38bdf8;
+    }
+
+    /* =========================
+       BUTTON
+    ========================== */
+    .btn-voice {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      border-radius: 16px;
+      border: none;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 16px;
+      transition: all .3s ease;
+    }
+
+    .btn-voice:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px rgba(56,189,248,.45);
+    }
+
+    /* =========================
+       FOOTER
+    ========================== */
+    .footer-text {
+      color: #9ca3af;
+      font-size: .8rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 576px) {
+      .login-card {
+        padding: 36px 26px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container d-flex align-items-center justify-content-center min-vh-100">
+  <div class="col-lg-4 col-md-6 col-sm-10">
+
+    <div class="login-card text-center">
+
+      <!-- LOGO -->
+      <img src="{% static 'assets/images/voice-logo-3x.png' %}"
+           alt="VOICE"
+           class="voice-logo">
+
+      <h4 class="login-title mb-1">Secure Intelligence Access</h4>
+      <p class="login-subtitle mb-4">
+        Authenticate to continue
+      </p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+
+        <!-- USERNAME -->
+        <div class="form-floating mb-3 text-start">
+          <input type="text"
+                 name="username"
+                 class="form-control"
+                 id="username"
+                 placeholder="Username"
+                 required>
+          <label for="username">
+            <i class="mdi mdi-account-outline me-1"></i> Username
+          </label>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="form-floating mb-4 position-relative text-start">
+          <input type="password"
+                 name="password"
+                 class="form-control"
+                 id="password"
+                 placeholder="Password"
+                 required>
+          <label for="password">
+            <i class="mdi mdi-lock-outline me-1"></i> Password
+          </label>
+
+          <i class="mdi mdi-eye-outline toggle-password"
+             onclick="togglePassword()"></i>
+        </div>
+
+        <!-- SUBMIT -->
+        <button type="submit"
+                class="btn btn-voice w-100">
+          ACCESS SYSTEM
+        </button>
+
+      </form>
+
+      <div class="footer-text">
+        VOICE © Secure Intelligence Platform<br>
+        Unauthorized access strictly prohibited
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function togglePassword() {
+    const pwd = document.getElementById("password");
+    const icon = document.querySelector(".toggle-password");
+
+    if (pwd.type === "password") {
+      pwd.type = "text";
+      icon.classList.replace("mdi-eye-outline", "mdi-eye-off-outline");
+    } else {
+      pwd.type = "password";
+      icon.classList.replace("mdi-eye-off-outline", "mdi-eye-outline");
+    }
+  }
+</script>
+
+</body>
+</html>

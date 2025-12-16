@@ -1,0 +1,272 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.voice-upload {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(56,189,248,.12), transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(37,99,235,.15), transparent 45%),
+    linear-gradient(180deg, #020617, #020617);
+  color: #e5e7eb;
+}
+
+.voice-card {
+  background: rgba(255,255,255,.06);
+  backdrop-filter: blur(18px);
+  border-radius: 22px;
+  padding: 42px;
+  box-shadow:
+    0 40px 120px rgba(0,0,0,.75),
+    inset 0 0 0 1px rgba(255,255,255,.08);
+  animation: floatIn .8s ease;
+}
+
+@keyframes floatIn {
+  from { opacity: 0; transform: translateY(30px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.voice-logo {
+  width: clamp(140px, 30vw, 200px);
+  margin-bottom: 1.5rem;
+  animation: logoPulse 3s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+  0%,100% { filter: drop-shadow(0 0 12px rgba(56,189,248,.45)); }
+  50% { filter: drop-shadow(0 0 28px rgba(56,189,248,.85)); }
+}
+
+.file-input-wrapper {
+  display: flex;
+  gap: 12px;
+}
+
+.file-display {
+  flex: 1;
+  height: 56px;
+  background: rgba(255,255,255,.06);
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.18);
+  color: #fff;
+  padding: 0 16px;
+}
+
+.btn-voice {
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  border-radius: 16px;
+  border: none;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 14px 28px;
+  color: #fff;
+  transition: all .3s ease;
+}
+
+.btn-voice:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 40px rgba(56,189,248,.45);
+}
+
+.progress {
+  height: 16px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.08);
+}
+
+.progress-bar {
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  box-shadow: 0 0 18px rgba(56,189,248,.45);
+}
+
+.poi-highlight {
+  color: #38bdf8;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="voice-upload">
+  <div class="row justify-content-center mt-5">
+
+    <!-- ================= UPLOAD CARD ================= -->
+    <div class="col-lg-8 mb-4">
+      <div class="voice-card text-center">
+
+        <img src="{% static 'assets/images/voice-logo-3x.png' %}" class="voice-logo">
+
+        <h3>VOICE Call Log Analysis</h3>
+        <p>Upload ISP Call Detail Records (CSV / Excel)</p>
+
+        <form id="uploadForm" method="post" enctype="multipart/form-data" class="text-start mt-4">
+          {% csrf_token %}
+
+          <label class="fw-semibold mb-2">Call Log File</label>
+
+          <input type="file" id="fileInput" name="file"  accept=".csv,.xls,.xlsx,.tsv" required hidden>
+
+          <div class="file-input-wrapper">
+            <input type="text" class="file-display" disabled placeholder="Select call log file">
+            <button type="button" class="btn btn-voice" id="browseBtn">Browse</button>
+          </div>
+
+          <div class="mt-4">
+            <label class="fw-semibold">Analysis Progress</label>
+            <div class="progress mt-2">
+              <div id="analysisProgress" class="progress-bar" style="width:0%">Waiting</div>
+            </div>
+            <small id="statusMessage" class="d-block mt-2">Awaiting file upload</small>
+          </div>
+
+          <div class="text-end mt-4">
+            <button type="submit" id="analyzeBtn" class="btn btn-voice" disabled>
+              Analyze Call Log
+            </button>
+          </div>
+        </form>
+
+        <div id="downloadSection" class="mt-4 d-none text-end">
+          <a id="downloadBtn" class="btn btn-voice btn-lg">
+            Download Executive Report
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= DISCLAIMER CARD ================= -->
+    <div class="col-lg-4 mb-4">
+      <div class="voice-card">
+        <h5 class="fw-bold text-warning">Disclaimer</h5>
+        <p class="mt-3">
+          VOICE is an automated analytical system designed to assist
+          investigations and reporting.
+        </p>
+        <ul>
+          <li>Incomplete or corrupted call records</li>
+          <li>ISP data inconsistencies</li>
+          <li>Network or processing interruptions</li>
+          <li>System limitations</li>
+        </ul>
+        <p>
+          Outputs are <strong>advisory intelligence</strong> and must be
+          independently verified.
+        </p>
+      </div>
+    </div>
+
+    <!-- ================= POI CARD (FULL WIDTH) ================= -->
+    <div class="col-lg-12 mb-5 d-none" id="poiSection">
+      <div class="voice-card text-start">
+
+        <h4 class="fw-bold mb-3">🕵️ VOICE – Person of Interest Identifier</h4>
+
+        <p>
+          Automated call-log intelligence has identified the following
+          entity as a <strong>primary communication target</strong>.
+        </p>
+
+        <p><strong>Top Called Number:</strong>
+          <span id="poiNumber" class="poi-highlight"></span>
+        </p>
+
+        <p><strong>Total Calls:</strong> <span id="poiCalls"></span></p>
+        <p><strong>Total Call Duration:</strong> <span id="poiMinutes"></span> minutes</p>
+
+        <hr>
+
+        <h5 class="fw-bold">Recommended Investigative Steps (EcoCash)</h5>
+        <ol class="mt-3">
+          <li>Open the <strong>EcoCash Mobile App</strong>.</li>
+          <li>Log in using authorized credentials.</li>
+          <li>Select <strong>Send Money</strong>.</li>
+          <li>Enter number <strong><span id="poiNumberRepeat"></span></strong>.</li>
+          <li>If registered, observe the displayed account name.</li>
+          <li>Correlate with additional intelligence sources.</li>
+        </ol>
+
+        <p class="text-warning mt-3">
+          ⚠️ This provides a lead only. Identity must be independently verified.
+        </p>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const uploadForm = document.getElementById("uploadForm");
+const fileInput = document.getElementById("fileInput");
+const fileDisplay = document.querySelector(".file-display");
+const analyzeBtn = document.getElementById("analyzeBtn");
+const browseBtn = document.getElementById("browseBtn");
+const bar = document.getElementById("analysisProgress");
+const statusText = document.getElementById("statusMessage");
+
+browseBtn.onclick = () => fileInput.click();
+
+fileInput.onchange = () => {
+  fileDisplay.value = fileInput.files[0].name;
+  analyzeBtn.disabled = false;
+  statusText.innerText = "File ready for analysis";
+};
+
+const STAGES = {
+  VALIDATING: "Validating call log structure…",
+  PROCESSING: "Processing & correlating call patterns…",
+  GENERATING: "Generating executive intelligence report…",
+  COMPLETED: "Analysis complete. Report ready."
+};
+
+uploadForm.onsubmit = function(e) {
+  e.preventDefault();
+  analyzeBtn.disabled = true;
+  analyzeBtn.innerText = "Initializing…";
+
+  fetch(window.location.href, {
+    method: "POST",
+    headers: {
+      "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value,
+      "X-Requested-With": "XMLHttpRequest"
+    },
+    body: new FormData(uploadForm)
+  })
+  .then(res => res.json())
+  .then(data => pollProgress(data.upload_id));
+};
+
+function pollProgress(uploadId) {
+  const interval = setInterval(() => {
+    fetch(`/logs/progress/${uploadId}/`)
+      .then(res => res.json())
+      .then(data => {
+
+        bar.style.width = data.progress + "%";
+        bar.innerText = data.progress + "%";
+        statusText.innerText = STAGES[data.status] || data.message;
+
+        if (data.status === "COMPLETED") {
+          clearInterval(interval);
+
+          document.getElementById("downloadBtn").href =
+            `/logs/report/${uploadId}/download/`;
+          document.getElementById("downloadSection").classList.remove("d-none");
+
+          document.getElementById("poiNumber").innerText = data.most_called_number;
+          document.getElementById("poiNumberRepeat").innerText = data.most_called_number;
+          document.getElementById("poiCalls").innerText = data.total_calls;
+          document.getElementById("poiMinutes").innerText = data.total_minutes;
+          document.getElementById("poiSection").classList.remove("d-none");
+        }
+      });
+  }, 2000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,365 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+/* =========================================================
+   VOICE UPLOAD PAGE — LOGIN DNA (SCOPED)
+========================================================= */
+
+.voice-upload {
+  color: #e5e7eb;
+}
+
+/* -------------------------
+   LOGO
+------------------------- */
+.voice-upload .voice-logo {
+  width: 160px;              /* FIXED SIZE */
+  max-width: 100%;
+  margin-bottom: 1.2rem;
+  animation: logoPulse 3s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+  0%,100% {
+    filter: drop-shadow(0 0 12px rgba(56,189,248,.45));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 26px rgba(56,189,248,.85));
+    transform: scale(1.03);
+  }
+}
+
+/* -------------------------
+   HEADINGS
+------------------------- */
+.voice-upload h3 {
+  color: #e5e7eb;
+  font-weight: 700;
+  letter-spacing: .4px;
+}
+
+.voice-upload p {
+  color: #9ca3af;
+  font-size: .95rem;
+}
+
+/* -------------------------
+   FILE INPUT (LOGIN STYLE)
+------------------------- */
+.voice-upload .file-input-wrapper {
+  display: flex;
+  gap: 10px;
+}
+
+.voice-upload .file-display {
+  flex: 1;
+  height: 56px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 14px;
+  color: #fff;
+  padding: 0 16px;
+  transition: all .25s ease;
+}
+
+.voice-upload .file-display::placeholder {
+  color: #9ca3af;
+}
+
+.voice-upload .file-display:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56,189,248,.15);
+}
+
+.voice-upload .file-btn {
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+/* -------------------------
+   PROGRESS BAR
+------------------------- */
+.voice-upload .progress {
+  height: 16px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.08);
+  overflow: hidden;
+}
+
+.voice-upload .progress-bar {
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  font-weight: 600;
+  letter-spacing: .5px;
+  box-shadow: 0 0 18px rgba(56,189,248,.45);
+}
+
+/* -------------------------
+   BUTTON (LOGIN MATCH)
+------------------------- */
+.voice-upload .btn-primary {
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  border-radius: 16px;
+  border: none;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 14px 28px;
+  transition: all .3s ease;
+}
+
+.voice-upload .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 40px rgba(56,189,248,.45);
+}
+
+/* -------------------------
+   DISCLAIMER CARD
+------------------------- */
+.voice-upload .disclaimer-card {
+  background: rgba(255,255,255,.04);
+  backdrop-filter: blur(14px);
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.08);
+}
+
+.voice-upload .disclaimer-card h5 {
+  color: #fbbf24;
+}
+
+.voice-upload .disclaimer-card p,
+.voice-upload .disclaimer-card li {
+  color: #9ca3af;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="voice-upload">
+
+  <div class="row justify-content-center">
+
+    <!-- =========================
+         UPLOAD PANEL
+    ========================== -->
+    <div class="col-lg-8 grid-margin stretch-card">
+      <div class="card card-rounded">
+        <div class="card-body text-center">
+
+          <!-- HEADER -->
+          <img src="{% static 'assets/images/voice-logo.png' %}"
+               alt="VOICE"
+               class="voice-logo">
+
+          <h3>VOICE Call Log Analysis</h3>
+          <p>
+            Upload ISP Call Detail Records (CSV · Excel · TSV)
+          </p>
+
+          <!-- FORM -->
+          <form id="uploadForm"
+                method="post"
+                enctype="multipart/form-data"
+                class="mt-4 text-start">
+
+            {% csrf_token %}
+
+            <!-- HIDDEN FILE INPUT -->
+            <input type="file"
+                   id="fileInput"
+                   name="file"
+                   accept=".csv,.xls,.xlsx,.tsv"
+                   hidden
+                   required>
+
+            <!-- FILE UI -->
+            <label class="fw-semibold mb-2 d-block">
+              Call Log File
+            </label>
+
+            <div class="file-input-wrapper">
+              <input type="text"
+                     class="file-display"
+                     placeholder="Select call log file"
+                     disabled>
+
+              <button type="button"
+                      class="btn btn-primary file-btn"
+                      onclick="document.getElementById('fileInput').click()">
+                Browse
+              </button>
+            </div>
+
+            <!-- PROGRESS -->
+            <div class="mt-4">
+              <label class="fw-semibold mb-2 d-block">
+                Analysis Progress
+              </label>
+
+              <div class="progress">
+                <div id="analysisProgress"
+                     class="progress-bar"
+                     style="width:0%">
+                  Waiting
+                </div>
+              </div>
+
+              <small id="statusMessage" class="text-muted d-block mt-2">
+                Awaiting file upload
+              </small>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="mt-4 text-end">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="mdi mdi-upload"></i> Analyze Call Log
+              </button>
+            </div>
+
+          </form>
+
+          <!-- DOWNLOAD -->
+          <div id="downloadSection"
+               class="mt-4 d-none text-end">
+            <a id="downloadBtn"
+               href="#"
+               class="btn btn-success btn-lg">
+              <i class="mdi mdi-download"></i> Download Report
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================
+         DISCLAIMER
+    ========================== -->
+    <div class="col-lg-4 grid-margin stretch-card">
+      <div class="card disclaimer-card">
+        <div class="card-body">
+          <h5 class="fw-bold mb-3">
+            <i class="mdi mdi-alert-circle-outline"></i> Disclaimer
+          </h5>
+
+          <p>
+            VOICE is an automated analytical system designed to assist
+            investigations and reporting.
+          </p>
+
+          <ul class="mt-3">
+            <li>Incomplete or corrupted call records</li>
+            <li>ISP data inconsistencies</li>
+            <li>Network or processing interruptions</li>
+            <li>System or resource limitations</li>
+          </ul>
+
+          <p class="mt-3">
+            All outputs are
+            <strong>advisory intelligence</strong>
+            and must be verified independently.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // -----------------------------
+  // File picker UX
+  // -----------------------------
+  document.querySelector('.file-upload-browse').addEventListener('click', () => {
+    document.getElementById('fileInput').click();
+  });
+
+  document.getElementById('fileInput').addEventListener('change', function () {
+    document.querySelector('.file-upload-info').value = this.files[0].name;
+  });
+
+  // -----------------------------
+  // REAL PROGRESS POLLING
+  // -----------------------------
+  function pollProgress(uploadId) {
+    const bar = document.getElementById("analysisProgress");
+    const statusText = document.getElementById("statusMessage");
+    const downloadSection = document.getElementById("downloadSection");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    const interval = setInterval(() => {
+      fetch(`/logs/progress/${uploadId}/`)
+        .then(res => res.json())
+        .then(data => {
+
+          if (data.error) {
+            clearInterval(interval);
+            bar.className = "progress-bar bg-danger";
+            bar.style.width = "100%";
+            bar.innerText = "Failed";
+            statusText.innerText = data.error;
+            return;
+          }
+
+          bar.style.width = data.progress + "%";
+          bar.innerText = data.progress + "%";
+          statusText.innerText = data.message || "Processing…";
+
+          if (data.status === "VALIDATING" || data.status === "PROCESSING") {
+            bar.className = "progress-bar bg-warning";
+          }
+
+          if (data.status === "GENERATING") {
+            bar.className = "progress-bar bg-info";
+          }
+
+          if (data.status === "COMPLETED") {
+            clearInterval(interval);
+            bar.className = "progress-bar bg-success";
+            bar.style.width = "100%";
+            bar.innerText = "Completed";
+            statusText.innerText = "Analysis complete. Report ready.";
+
+            downloadBtn.href = `/logs/report/${uploadId}/download/`;
+
+            downloadSection.classList.remove("d-none");
+          }
+
+          if (data.status === "FAILED") {
+            clearInterval(interval);
+            bar.className = "progress-bar bg-danger";
+            bar.style.width = "100%";
+            bar.innerText = "Failed";
+            statusText.innerText = data.error || "Processing failed";
+          }
+        })
+        .catch(() => {
+          statusText.innerText = "Waiting for server response…";
+        });
+    }, 2000);
+  }
+
+  {% if upload %}
+    pollProgress({{ upload.id }});
+  {% endif %}
+</script>
+<script>
+/* =========================
+   FILE PICKER UX
+========================= */
+const fileInput = document.getElementById('fileInput');
+const fileDisplay = document.querySelector('.file-display');
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) {
+    fileDisplay.value = fileInput.files[0].name;
+  }
+});
+</script>
+{% endblock %}

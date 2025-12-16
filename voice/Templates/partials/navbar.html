@@ -1,0 +1,128 @@
+{% load static %}
+
+<style>
+/* =========================================================
+   VOICE — MODERN NAVBAR
+========================================================= */
+
+.voice-navbar {
+  background: rgba(2, 6, 23, 0.9);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 10px 40px rgba(0,0,0,.6);
+  animation: navFade .6s ease;
+}
+
+@keyframes navFade {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* BRAND */
+.voice-brand img {
+  height: 36px;
+}
+
+/* GREETING */
+.voice-greeting {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.voice-greeting span {
+  color: #38bdf8;
+}
+
+/* AVATAR */
+.voice-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(56,189,248,.45);
+  cursor: pointer;
+  transition: transform .25s ease;
+}
+
+.voice-avatar:hover {
+  transform: scale(1.05);
+}
+
+/* DROPDOWN */
+.voice-dropdown {
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(16px);
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 30px 80px rgba(0,0,0,.85);
+  padding: 8px;
+  min-width: 180px;
+}
+
+.voice-dropdown a {
+  color: #e5e7eb;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all .25s ease;
+}
+
+.voice-dropdown a:hover {
+  background: rgba(56,189,248,.15);
+  color: #fff;
+}
+</style>
+
+<nav class="navbar voice-navbar fixed-top d-flex align-items-center px-4">
+
+  <!-- LEFT: BRAND -->
+  <div class="d-flex align-items-center">
+    <button class="navbar-toggler me-3" type="button" data-bs-toggle="minimize">
+      <span class="mdi mdi-menu text-white"></span>
+    </button>
+
+    <a class="voice-brand" href="#">
+      <img src="{% static 'assets/images/voice-logo.png' %}" alt="VOICE">
+    </a>
+  </div>
+
+  <!-- CENTER: GREETING -->
+  <div class="flex-grow-1 text-center d-none d-lg-block">
+    <div class="voice-greeting">
+      Wagwan,
+      <span>
+        {{ request.user.username|capfirst }}
+      </span> 👋
+    </div>
+  </div>
+
+  <!-- RIGHT: PROFILE -->
+  <div class="dropdown">
+    <div class="voice-avatar"
+         data-bs-toggle="dropdown"
+         aria-expanded="false">
+      {{ request.user.username|slice:":1"|upper }}
+    </div>
+
+    <div class="dropdown-menu dropdown-menu-end voice-dropdown">
+      <a href="{% url 'accounts:profile' %}">
+        <i class="mdi mdi-account-outline"></i>
+        Profile
+      </a>
+
+      <a href="{% url 'accounts:logout' %}">
+        <i class="mdi mdi-logout"></i>
+        Logout
+      </a>
+    </div>
+  </div>
+
+</nav>

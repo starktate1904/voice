@@ -1,0 +1,316 @@
+{% load static %}
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Create Account – V.O.I.C.E</title>
+
+  <!-- Vendor CSS -->
+  <link rel="stylesheet" href="{% static 'assets/vendors/mdi/css/materialdesignicons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/css/vendor.bundle.base.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+  <link rel="shortcut icon" href="{% static 'assets/images/favicon.png' %}">
+
+  <style>
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56,189,248,.15), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(37,99,235,.18), transparent 45%),
+        linear-gradient(180deg, #020617, #020617);
+      font-family: "Inter", system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    .auth-card {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(18px);
+      border-radius: 22px;
+      padding: 48px 42px;
+      box-shadow:
+        0 40px 120px rgba(0,0,0,.75),
+        inset 0 0 0 1px rgba(255,255,255,.08);
+      animation: floatIn .9s ease;
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(30px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .voice-logo {
+      width: clamp(140px, 35vw, 220px);
+      margin-bottom: 1.5rem;
+      animation: logoPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes logoPulse {
+      0%,100% { filter: drop-shadow(0 0 12px rgba(56,189,248,.45)); }
+      50% { filter: drop-shadow(0 0 28px rgba(56,189,248,.85)); }
+    }
+
+    .form-control {
+      background: rgba(255,255,255,.06);
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      color: #fff;
+      height: 56px;
+      padding-left: 48px;
+      padding-right: 44px;
+      transition: all .25s ease;
+    }
+
+    .form-control:focus {
+      background: rgba(255,255,255,.08);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56,189,248,.15);
+    }
+
+    .form-control.is-invalid {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239,68,68,.15);
+    }
+
+    .input-icon {
+      position: absolute;
+      top: 50%;
+      left: 16px;
+      transform: translateY(-50%);
+      color: #9ca3af;
+    }
+
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 18px;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #9ca3af;
+    }
+
+    .toggle-password:hover {
+      color: #38bdf8;
+    }
+
+    .btn-voice {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      border-radius: 16px;
+      border: none;
+      font-weight: 700;
+      padding: 16px;
+      position: relative;
+      transition: all .3s ease;
+    }
+
+    .btn-voice:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px rgba(56,189,248,.45);
+    }
+
+    .btn-loading {
+      pointer-events: none;
+      opacity: .85;
+    }
+
+    .btn-loading::after {
+      content: "";
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .google-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.2);
+      color: #e5e7eb;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all .3s ease;
+    }
+
+    .google-btn:hover {
+      background: rgba(255,255,255,.14);
+      transform: translateY(-2px);
+    }
+
+    .google-icon {
+      width: 22px;
+      height: 22px;
+      background: #fff;
+      padding: 3px;
+      border-radius: 50%;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,.15);
+    }
+
+    .divider span {
+      margin: 0 12px;
+      font-size: .75rem;
+      color: #9ca3af;
+      text-transform: uppercase;
+    }
+
+    .validation-text {
+      font-size: .75rem;
+      color: #fca5a5;
+      text-align: left;
+      margin-top: 4px;
+    }
+
+    .muted-text {
+      color: #9ca3af;
+      font-size: .85rem;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container d-flex align-items-center justify-content-center min-vh-100">
+  <div class="col-lg-4 col-md-6 col-sm-10">
+
+    <div class="auth-card text-center">
+
+      <img src="{% static 'assets/images/voice-logo-3x.png' %}"
+           class="voice-logo"
+           alt="VOICE">
+
+      <h4 class="text-light fw-bold mb-1">Create Secure Account</h4>
+      <p class="muted-text mb-4">Register to access intelligence tools</p>
+
+      <!-- GOOGLE SIGN UP -->
+      <a href="{% provider_login_url 'google' %}" class="google-btn">
+        <img src="{% static 'assets/images/google.png' %}" class="google-icon">
+        <span>Sign up with Google</span>
+      </a>
+
+      <div class="divider">
+        <span>or</span>
+      </div>
+
+      <form method="post" id="registerForm" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3 position-relative">
+          <i class="mdi mdi-account-outline input-icon"></i>
+          <input type="text" name="username" class="form-control" placeholder="Username" required>
+        </div>
+
+        <div class="mb-3 position-relative">
+          <i class="mdi mdi-email-outline input-icon"></i>
+          <input type="email" name="email" class="form-control" placeholder="Email" required>
+        </div>
+
+        <div class="mb-3 position-relative">
+          <i class="mdi mdi-lock-outline input-icon"></i>
+          <input type="password" id="password1" name="password1" class="form-control" placeholder="Password" required>
+          <i class="mdi mdi-eye-outline toggle-password"
+             onclick="togglePassword('password1', this)"></i>
+        </div>
+
+        <div class="mb-2 position-relative">
+          <i class="mdi mdi-lock-check-outline input-icon"></i>
+          <input type="password" id="password2" name="password2" class="form-control" placeholder="Confirm Password" required>
+          <i class="mdi mdi-eye-outline toggle-password"
+             onclick="togglePassword('password2', this)"></i>
+        </div>
+
+        <div id="passwordError" class="validation-text d-none">
+          Passwords do not match
+        </div>
+
+        <button type="submit" class="btn btn-voice w-100 mt-3">
+          CREATE ACCOUNT
+        </button>
+      </form>
+
+      <div class="muted-text mt-4">
+        Already registered?
+        <a href="{% url 'accounts:login' %}" class="text-info">Sign in</a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function togglePassword(id, icon) {
+    const input = document.getElementById(id);
+    if (input.type === "password") {
+      input.type = "text";
+      icon.classList.replace("mdi-eye-outline", "mdi-eye-off-outline");
+    } else {
+      input.type = "password";
+      icon.classList.replace("mdi-eye-off-outline", "mdi-eye-outline");
+    }
+  }
+
+  document.getElementById("registerForm").addEventListener("submit", function (e) {
+    const pwd1 = document.getElementById("password1");
+    const pwd2 = document.getElementById("password2");
+    const error = document.getElementById("passwordError");
+    const btn = this.querySelector(".btn-voice");
+    let valid = true;
+
+    document.querySelectorAll(".form-control").forEach(el => {
+      if (!el.value.trim()) {
+        el.classList.add("is-invalid");
+        valid = false;
+      } else {
+        el.classList.remove("is-invalid");
+      }
+    });
+
+    if (pwd1.value !== pwd2.value) {
+      error.classList.remove("d-none");
+      pwd2.classList.add("is-invalid");
+      valid = false;
+    } else {
+      error.classList.add("d-none");
+    }
+
+    if (!valid) {
+      e.preventDefault();
+      return;
+    }
+
+    btn.classList.add("btn-loading");
+  });
+</script>
+
+</body>
+</html>

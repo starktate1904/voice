@@ -1,0 +1,100 @@
+{% extends "layouts/base.html" %}
+
+{% block extra_css %}
+<style>
+/* ===============================
+   EDIT PROFILE
+=============================== */
+.edit-card {
+  animation: fadeUp .7s ease;
+}
+
+.form-control {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.18);
+  color: var(--voice-text);
+  border-radius: 14px;
+  padding: 14px 16px;
+  transition: all .25s ease;
+}
+
+.form-control:focus {
+  background: rgba(255,255,255,.08);
+  border-color: var(--voice-accent);
+  box-shadow: 0 0 0 3px rgba(56,189,248,.15);
+  color: #fff;
+}
+
+.form-label {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--voice-muted);
+}
+
+.password-hint {
+  font-size: .8rem;
+  color: var(--voice-muted);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+
+    <div class="card p-5 edit-card">
+
+      <h4 class="mb-4">
+        <i class="mdi mdi-account-edit"></i>
+        Edit Profile
+      </h4>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-4">
+          <label class="form-label">Username</label>
+          <input type="text"
+                 name="username"
+                 value="{{ request.user.username }}"
+                 class="form-control">
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Email</label>
+          <input type="email"
+                 name="email"
+                 value="{{ request.user.email }}"
+                 class="form-control">
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">New Password</label>
+          <input type="password"
+                 name="password"
+                 class="form-control"
+                 placeholder="Leave blank to keep current password">
+          <div class="password-hint mt-2">
+            Only set this if you want to change your password.
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-5">
+          <a href="{% url 'accounts:profile' %}"
+             class="btn btn-secondary px-4">
+            Cancel
+          </a>
+          <button type="submit"
+                  class="btn btn-primary px-5">
+            Save Changes
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

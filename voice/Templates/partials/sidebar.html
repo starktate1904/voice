@@ -1,0 +1,89 @@
+{% load static %}
+
+
+<!-- partial:partials/_sidebar.html -->
+<nav class="sidebar sidebar-offcanvas" id="sidebar">
+  <ul class="nav">
+
+    <!-- =========================
+         DASHBOARD / ANALYZE
+    ========================== -->
+    <li class="nav-item">
+      <a class="nav-link" href="{% url 'logs:upload' %}">
+        <i class="mdi mdi-chart-line menu-icon"></i>
+        <span class="menu-title">Analyze</span>
+      </a>
+    </li>
+
+    {% comment %} <!-- =========================
+         HISTORY
+    ========================== -->
+    <li class="nav-item">
+      <a class="nav-link" href="{% url 'logs:upload' %}">
+        <!-- later change to history view -->
+        <i class="mdi mdi-history menu-icon"></i>
+        <span class="menu-title">History</span>
+      </a>
+    </li> {% endcomment %}
+
+    <!-- =========================
+         REPORTS
+    ========================== -->
+    <li class="nav-item">
+      <a class="nav-link" href="{% url 'logs:reports' %}">
+        <!-- later change to reports list -->
+        <i class="mdi mdi-file-pdf-box menu-icon"></i>
+        <span class="menu-title">Reports</span>
+      </a>
+    </li>
+
+    <!-- =========================
+         ACCOUNT
+    ========================== -->
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#account-menu" aria-expanded="false">
+        <i class="mdi mdi-account-circle-outline menu-icon"></i>
+        <span class="menu-title">Account</span>
+        <i class="menu-arrow"></i>
+      </a>
+
+      <div class="collapse" id="account-menu">
+        <ul class="nav flex-column sub-menu">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'accounts:profile' %}">
+              <i class="mdi mdi-account-outline me-2"></i> Profile
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">
+              <i class="mdi mdi-logout me-2"></i> Logout
+            </a>
+          </li>
+        </ul>
+      </div>
+    </li>
+
+    {% comment %} <!-- =========================
+         FUTURE MODULES (DISABLED)
+    ========================== -->
+    <li class="nav-item nav-category mt-4">
+      Future Modules
+    </li>
+
+    <li class="nav-item disabled">
+      <a class="nav-link" href="#">
+        <i class="mdi mdi-shield-search menu-icon"></i>
+        <span class="menu-title">Investigations</span>
+      </a>
+    </li>
+
+    <li class="nav-item disabled">
+      <a class="nav-link" href="#">
+        <i class="mdi mdi-database-search menu-icon"></i>
+        <span class="menu-title">Intelligence</span>
+      </a>
+    </li> {% endcomment %}
+
+  </ul>
+</nav>
+<!-- partial -->

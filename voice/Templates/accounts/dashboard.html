@@ -1,0 +1,23 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+    <h1>Dashboard</h1>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Uploaded Files</h5>
+                    <ul class="list-group">
+                        {% for upload in uploads %}
+                            <li class="list-group-item">
+                                <a href="{{ upload.file.url }}">{{ upload.file.name }}</a>
+                                <span class="badge bg-primary">{{ upload.created_at }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
